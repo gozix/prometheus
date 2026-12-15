@@ -104,7 +104,7 @@ func (b *Bundle) DependsOn() []string {
 func (b *Bundle) provideFlagSet() (*pflag.FlagSet, error) {
 	var flagSet = pflag.NewFlagSet(BundleName, pflag.ContinueOnError)
 	flagSet.String(flagPrometheusPort, "", "prometheus metrics port")
-	flagSet.ParseErrorsWhitelist.UnknownFlags = true
+	flagSet.ParseErrorsAllowlist.UnknownFlags = true
 
 	var err = flagSet.Parse(os.Args)
 	if errors.Is(err, pflag.ErrHelp) {
@@ -118,10 +118,10 @@ func (b *Bundle) provideRegistry(collectors []prometheus.Collector) (_ *promethe
 	var registry = b.registry
 	if registry == nil {
 		registry = prometheus.NewRegistry()
-		collectors = []prometheus.Collector{
+		collectors = append([]prometheus.Collector{
 			prometheusCollectors.NewGoCollector(),
 			prometheusCollectors.NewProcessCollector(prometheusCollectors.ProcessCollectorOpts{}),
-		}
+		}, collectors...)
 	}
 
 	for _, collector := range collectors {
